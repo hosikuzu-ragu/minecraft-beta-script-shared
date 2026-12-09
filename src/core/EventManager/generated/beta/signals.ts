@@ -1,5 +1,5 @@
-// 【生成層 / beta 2.12.0-beta.1.26.66-stable ライン】イベント名 → 本物のシグナルの対応表。
-// 生成元: @minecraft/server@2.12.0-beta.1.26.66-stable の index.d.ts
+// 【生成層 / beta 2.13.0-beta.1.26.70-stable ライン】イベント名 → 本物のシグナルの対応表。
+// 生成元: @minecraft/server@2.13.0-beta.1.26.70-stable の index.d.ts
 // （tools/generate-types-n-signals.ts で生成）。
 // 手で編集しないこと（再生成で上書きされる）。
 import { system, world } from "@minecraft/server";
@@ -25,7 +25,6 @@ export const WorldBeforeEventSignals: SignalMap<WorldBeforeEventMap> = {
   playerGameModeChange: world.beforeEvents.playerGameModeChange,
   playerInteractWithBlock: world.beforeEvents.playerInteractWithBlock,
   playerInteractWithEntity: world.beforeEvents.playerInteractWithEntity,
-  playerItemAttackEntity: world.beforeEvents.playerItemAttackEntity,
   playerLeave: world.beforeEvents.playerLeave,
   playerPlaceBlock: world.beforeEvents.playerPlaceBlock,
   weatherChange: world.beforeEvents.weatherChange,
@@ -92,6 +91,7 @@ export const WorldAfterEventSignals: SignalMap<WorldAfterEventMap> = {
   playerStartBreakingBlock: world.afterEvents.playerStartBreakingBlock,
   playerSwingStart: world.afterEvents.playerSwingStart,
   playerUseNameTag: world.afterEvents.playerUseNameTag,
+  portalActivate: world.afterEvents.portalActivate,
   pressurePlatePop: world.afterEvents.pressurePlatePop,
   pressurePlatePush: world.afterEvents.pressurePlatePush,
   projectileHitBlock: world.afterEvents.projectileHitBlock,
@@ -99,6 +99,8 @@ export const WorldAfterEventSignals: SignalMap<WorldAfterEventMap> = {
   soundCompleted: world.afterEvents.soundCompleted,
   targetBlockHit: world.afterEvents.targetBlockHit,
   tripWireTrip: world.afterEvents.tripWireTrip,
+  virtualContainerClose: world.afterEvents.virtualContainerClose,
+  virtualContainerItemChange: world.afterEvents.virtualContainerItemChange,
   weatherChange: world.afterEvents.weatherChange,
   worldClockOnPaused: world.afterEvents.worldClockOnPaused,
   worldClockOnResumed: world.afterEvents.worldClockOnResumed,

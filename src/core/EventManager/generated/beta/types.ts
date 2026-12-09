@@ -1,5 +1,5 @@
-// 【生成層 / beta 2.12.0-beta.1.26.66-stable ライン】イベント名 → イベント型の対応表。
-// 生成元: @minecraft/server@2.12.0-beta.1.26.66-stable の index.d.ts
+// 【生成層 / beta 2.13.0-beta.1.26.70-stable ライン】イベント名 → イベント型の対応表。
+// 生成元: @minecraft/server@2.13.0-beta.1.26.70-stable の index.d.ts
 // （tools/generate-types-n-signals.ts で生成）。
 // 手で編集しないこと（再生成で上書きされる）。
 import type {
@@ -16,7 +16,6 @@ import type {
   PlayerGameModeChangeBeforeEvent,
   PlayerInteractWithBlockBeforeEvent,
   PlayerInteractWithEntityBeforeEvent,
-  PlayerItemAttackEntityBeforeEvent,
   PlayerLeaveBeforeEvent,
   PlayerPlaceBlockBeforeEvent,
   WeatherChangeBeforeEvent,
@@ -80,6 +79,7 @@ import type {
   PlayerStartBreakingBlockAfterEvent,
   PlayerSwingStartAfterEvent,
   PlayerUseNameTagAfterEvent,
+  PortalActivateAfterEvent,
   PressurePlatePopAfterEvent,
   PressurePlatePushAfterEvent,
   ProjectileHitBlockAfterEvent,
@@ -87,6 +87,8 @@ import type {
   SoundCompletedAfterEvent,
   TargetBlockHitAfterEvent,
   TripWireTripAfterEvent,
+  VirtualContainerCloseAfterEvent,
+  VirtualContainerItemChangeAfterEvent,
   WeatherChangeAfterEvent,
   WorldClockOnPausedAfterEvent,
   WorldClockOnResumedAfterEvent,
@@ -113,7 +115,6 @@ export interface WorldBeforeEventMap {
   playerGameModeChange: PlayerGameModeChangeBeforeEvent;
   playerInteractWithBlock: PlayerInteractWithBlockBeforeEvent;
   playerInteractWithEntity: PlayerInteractWithEntityBeforeEvent;
-  playerItemAttackEntity: PlayerItemAttackEntityBeforeEvent;
   playerLeave: PlayerLeaveBeforeEvent;
   playerPlaceBlock: PlayerPlaceBlockBeforeEvent;
   weatherChange: WeatherChangeBeforeEvent;
@@ -180,6 +181,7 @@ export interface WorldAfterEventMap {
   playerStartBreakingBlock: PlayerStartBreakingBlockAfterEvent;
   playerSwingStart: PlayerSwingStartAfterEvent;
   playerUseNameTag: PlayerUseNameTagAfterEvent;
+  portalActivate: PortalActivateAfterEvent;
   pressurePlatePop: PressurePlatePopAfterEvent;
   pressurePlatePush: PressurePlatePushAfterEvent;
   projectileHitBlock: ProjectileHitBlockAfterEvent;
@@ -187,6 +189,8 @@ export interface WorldAfterEventMap {
   soundCompleted: SoundCompletedAfterEvent;
   targetBlockHit: TargetBlockHitAfterEvent;
   tripWireTrip: TripWireTripAfterEvent;
+  virtualContainerClose: VirtualContainerCloseAfterEvent;
+  virtualContainerItemChange: VirtualContainerItemChangeAfterEvent;
   weatherChange: WeatherChangeAfterEvent;
   worldClockOnPaused: WorldClockOnPausedAfterEvent;
   worldClockOnResumed: WorldClockOnResumedAfterEvent;
