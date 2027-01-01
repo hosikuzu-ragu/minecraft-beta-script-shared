@@ -23,18 +23,23 @@ export class TaskScheduler {
    * @returns タスクID
    */
   static register(callback: () => void, interval = 1): number {
+    const safeInterval = Number.isFinite(interval)
+      ? Math.max(1, Math.floor(interval))
+      : 1;
     const task: Task = {
       id: ++nextId,
       callback,
     };
 
-    if (!TaskScheduler.tasks.has(interval)) {
-      TaskScheduler.tasks.set(interval, []);
+    let list = TaskScheduler.tasks.get(safeInterval);
+    if (!list) {
+      list = [];
+      TaskScheduler.tasks.set(safeInterval, list);
     }
 
-    TaskScheduler.tasks.get(interval)?.push(task);
+    list.push(task);
 
-    return nextId;
+    return task.id;
   }
 
   /**
@@ -42,11 +47,14 @@ export class TaskScheduler {
    * @param id タスクID
    */
   static delete(id: number): void {
-    for (const list of TaskScheduler.tasks.values()) {
+    for (const [interval, list] of TaskScheduler.tasks) {
       const index = list.findIndex((t) => t.id === id);
 
       if (index !== -1) {
         list.splice(index, 1);
+        if (list.length === 0) {
+          TaskScheduler.tasks.delete(interval);
+        }
         return;
       }
     }
@@ -54,10 +62,10 @@ export class TaskScheduler {
 }
 
 system.runInterval(() => {
-  for (const [interval, tasks] of TaskScheduler.tasks) {
+  for (const [interval, tasks] of [...TaskScheduler.tasks]) {
     if (system.currentTick % interval !== 0) continue;
 
-    for (const task of tasks) {
+    for (const task of [...tasks]) {
       try {
         task.callback();
       } catch (e) {

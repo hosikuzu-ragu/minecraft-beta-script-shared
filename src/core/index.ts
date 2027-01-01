@@ -6,7 +6,10 @@
 // - EventManager: ライン別のサブパスから import する:
 //     "@hosikuzu/shared/core/EventManager/beta"（beta ライン。このリポジトリ）
 //     stable ラインは minecraft-script-shared リポジトリ側の
-//     "@hosikuzu/shared/core/EventManager/stable" 
+//     "@hosikuzu/shared/core/EventManager/stable"
 // - Scheduler: "@hosikuzu/shared/core/Scheduler"
 // - CustomCommandManager: "@hosikuzu/shared/core/CustomCommandManager"
+// - PlayerStore: "@hosikuzu/shared/core/PlayerStore"
+// - CooldownManager: "@hosikuzu/shared/core/CooldownManager"
+// - ActionBarManager: "@hosikuzu/shared/core/ActionBarManager"
 export {};

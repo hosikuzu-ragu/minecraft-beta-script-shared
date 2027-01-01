@@ -7,7 +7,7 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）の **beta �
 各パックからは git 依存で取り込む:
 
 ```json
-"@hosikuzu/shared": "github:hosikuzu-ragu/minecraft-beta-script-shared#v2.12.0-beta.1.26.66-3"
+"@hosikuzu/shared": "github:hosikuzu-ragu/minecraft-beta-script-shared#v2.13.0-beta.1.26.70-2"
 ```
 
 ## 配布のルール
@@ -34,7 +34,7 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）の **beta �
   パックのプロジェクト内でコンパイルされるため、`@minecraft/*` の型と
   実体は常にパック側が供給すれば足りる。
 - 消費側は `@minecraft/*` を beta の版に合わせて入れること:
-  `@minecraft/server 2.12.0-beta.1.26.66-stable` のように **exact 固定**
+  `@minecraft/server 2.13.0-beta.1.26.70-stable` のように **exact 固定**
   （`^` を付けると別の版に飛ぶ）。
 - peer 範囲では prerelease 版を正しく表現できず、beta ラインの exact
   固定と競合して npm の ERESOLVE になるため、peerDependencies は
@@ -43,7 +43,7 @@ Minecraft Bedrock Script API 用の共通コード（core / utils）の **beta �
 ## 型チェック
 ```
 npm install
-npm run check        # beta ライン（@minecraft/server 2.12.0-beta.1.26.66-stable の型で検証）
+npm run check        # beta ライン（@minecraft/server 2.13.0-beta.1.26.70-stable の型で検証）
 npm run check:tools  # 生成ツール
 ```
 
@@ -69,9 +69,9 @@ API バージョンごとに違う。
 - beta の世代が上がったら `generated/beta/` を新しい d.ts から作り直し、タグを切る。
 
 ## beta ライン
-対象: `@minecraft/server@2.12.0-beta.1.26.66-stable`（ゲーム 1.26.66 安定版
+対象: `@minecraft/server@2.13.0-beta.1.26.70-stable`（ゲーム 1.26.70 安定版
 ＋ Beta API のライン、対応する `@minecraft/server-ui` は
-`2.4.0-beta.1.26.66-stable`）。
+`2.5.0-beta.1.26.70-stable`）。
 
 - EventManager の beta 生成層（`generated/beta/`）は、このバージョンの
   index.d.ts から再生成済みで、beta 型での検証（tsc 0 エラー）も通っている。
@@ -81,12 +81,12 @@ API バージョンごとに違う。
   ```ts
   import { eventManager } from "@hosikuzu/shared/core/EventManager/beta";
   ```
-- beta ライン向けタグは `v2.12.0-beta.1.26.66-1`（形式は「タグの付け方」参照。
-  完全な版文字列 `2.12.0-beta.1.26.66-stable` は生成ファイルのヘッダに
+- beta ライン向けタグは `v2.13.0-beta.1.26.70-2`（形式は「タグの付け方」参照。
+  完全な版文字列 `2.13.0-beta.1.26.70-stable` は生成ファイルのヘッダに
   記録している）。
 - パック側の devDependencies では beta を **exact に固定** すること
   （`^` を付けると別の版に飛ぶ）:
-  `"@minecraft/server": "2.12.0-beta.1.26.66-stable"`
+  `"@minecraft/server": "2.13.0-beta.1.26.70-stable"`
 
 ## Scheduler（src/core/Scheduler/）
 tick 間隔ごとにコールバックを実行する簡易スケジューラ。元は HSKZ-utilities の
@@ -103,12 +103,16 @@ TaskScheduler.delete(id); // 解除
 ※ import した時点で `system.runInterval` が回り始める（元の設計どおり）。
 
 ## CustomCommandManager（src/core/CustomCommandManager/）
-カスタムコマンドの登録を組み立てる Builder。元は HSKZ-utilities の
+カスタムコマンドの定義と登録。元は HSKZ-utilities の
 `scripts/core/CustomCommandManager/`。
 
-**現行の正式実装は `CustomCommandBuilder`（main.ts）**。manager.ts の
-`CustomCommandManager` / `CustomCommandBuilderV2` は **WIP（未完成）** なので
-使わないこと（設計意図と既知の不整合は manager.ts の冒頭コメント参照）。
+2027-01-01 に v2 構成へ分離した（**破壊的変更**）:
+- `builder.ts` の `CustomCommandBuilder`: 定義の組み立て専用。
+  `build()` で即時検証する。旧 `CustomCommandBuilder.prototype.register()`
+  は廃止した。
+- `manager.ts` の `CustomCommandManager`: `startup` 購読と一括登録。
+  `register(builder)` / `registerAll(...builders)` で登録する。
+- WIP だった `CustomCommandBuilderV2` の re-export も廃止した。
 
 ### 名前空間の渡し方（globalConfig 非依存）
 元は pack 側の `globalConfig.NAME_SPACE` を読んでいたが、shared では
@@ -117,18 +121,20 @@ pack 側がエントリ冒頭で1回 `setCustomCommandNameSpace()` を呼んで�
 ```ts
 import {
   CustomCommandBuilder,
+  CustomCommandManager,
   setCustomCommandNameSpace,
 } from "@hosikuzu/shared/core/CustomCommandManager";
 
 setCustomCommandNameSpace("hkutilv2"); // パックの名前空間
 
-new CustomCommandBuilder()
-  .setName("mycommand") // → "hkutilv2:mycommand" として登録される
-  .setDescription("説明")
-  .setPermissionLevel(CommandPermissionLevel.GameDirectors)
-  .string("text")
-  .handler((origin, text) => CustomCommandBuilder.success(`got: ${text}`))
-  .register();
+CustomCommandManager.register(
+  new CustomCommandBuilder()
+    .setName("mycommand") // → "hkutilv2:mycommand" として登録される
+    .setDescription("説明")
+    .setPermissionLevel(CommandPermissionLevel.GameDirectors)
+    .string("text")
+    .handler((origin, text) => CustomCommandBuilder.success(`got: ${text}`)),
+);
 ```
 
 - 名前空間を設定しないまま組み立てると名前が `":コマンド名"` になるので、
@@ -136,3 +142,18 @@ new CustomCommandBuilder()
 - デフォルト設定は元のまま: `cheatsRequired: true`
   （`CustomCommandConfig.defaultSettings`。Builder ごとに
   `.setCheatsRequired(false)` で上書きできる）。
+
+## その他の core（2027-01-01 追加）
+いずれも stable API のみ使用。サブパスから import する:
+- `core/PlayerStore`: 退出時自動クリーンアップ付きプレイヤー状態ストア
+  （`createPlayerStore` / `PlayerStore`）。
+- `core/CooldownManager`: グローバル用 `CooldownManager` と
+  PlayerStore ベースの `PlayerCooldown`。
+- `core/ActionBarManager`: 優先度付き合成・一時メッセージ・競合ミュートを
+  備えたアクションバー調停役（TaskScheduler + PlayerStore 依存）。
+
+## utils（src/utils/）
+`utils` ルートは Logger / Time / Common / Math / DynamicPropertyBuilder を
+re-export する。TPS は import 時に `system.runInterval` が回り始める
+副作用があるため、ルートには含めず `utils/TPS` サブパス専用。
+各部品は `utils/Logger` 等のサブパスからも import できる。

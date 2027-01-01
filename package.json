@@ -13,7 +13,16 @@
     "./core/EventManager": "./src/core/EventManager/index.ts",
     "./core/EventManager/beta": "./src/core/EventManager/beta.ts",
     "./core/Scheduler": "./src/core/Scheduler/index.ts",
-    "./utils": "./src/utils/index.ts"
+    "./core/PlayerStore": "./src/core/PlayerStore/index.ts",
+    "./core/CooldownManager": "./src/core/CooldownManager/index.ts",
+    "./core/ActionBarManager": "./src/core/ActionBarManager/index.ts",
+    "./utils": "./src/utils/index.ts",
+    "./utils/Logger": "./src/utils/Logger/index.ts",
+    "./utils/Time": "./src/utils/Time/index.ts",
+    "./utils/Common": "./src/utils/Common/index.ts",
+    "./utils/Math": "./src/utils/Math/index.ts",
+    "./utils/DynamicPropertyBuilder": "./src/utils/DynamicPropertyBuilder/index.ts",
+    "./utils/TPS": "./src/utils/TPS/index.ts"
   },
   "main": "src/index.ts",
   "name": "@hosikuzu/shared",

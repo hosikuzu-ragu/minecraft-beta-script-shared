@@ -38,6 +38,8 @@ export interface OnOptions {
 export class EventRegistry<T extends object> {
   private id = 0;
   private readonly events = new Map<keyof T, Handler[]>();
+  /** handlerId → eventName の逆引き（off() を O(1) 化） */
+  private readonly handlerIndex = new Map<number, keyof T>();
   /** 本物のAPIに渡したコールバックを保持（unsubscribe用） */
   private readonly subscriptions = new Map<keyof T, (event: any) => void>();
 
@@ -62,6 +64,7 @@ export class EventRegistry<T extends object> {
 
     list.push(handler);
     list.sort((a, b) => b.priority - a.priority);
+    this.handlerIndex.set(handler.id, eventName);
 
     // ★ まだ本物のAPIを購読していなければ、このタイミングでsubscribeする
     if (!this.subscriptions.has(eventName)) {
@@ -71,7 +74,7 @@ export class EventRegistry<T extends object> {
         signal.subscribe(wrapperCallback);
         this.subscriptions.set(eventName, wrapperCallback);
       } else {
-        console.error(`${String(eventName)} is undefined`);
+        console.error(`[EventManager] ${String(eventName)} is undefined`);
       }
     }
 
@@ -87,29 +90,33 @@ export class EventRegistry<T extends object> {
       try {
         handler.callback(event);
       } catch (e) {
-        console.error(e);
+        console.error(`[EventManager] Handler error in ${String(eventName)}:`, e);
       }
     }
   }
 
   off(handlerId: number): void {
-    for (const [eventName, list] of this.events.entries()) {
-      const index = list.findIndex((h) => h.id === handlerId);
-      if (index !== -1) {
-        list.splice(index, 1);
+    const eventName = this.handlerIndex.get(handlerId);
+    if (eventName === undefined) return;
+    this.handlerIndex.delete(handlerId);
 
-        // ★ 登録数が0になったら、本物のAPIもunsubscribeして負荷をゼロに戻す
-        if (list.length === 0) {
-          this.events.delete(eventName);
-          const wrapperCallback = this.subscriptions.get(eventName);
-          const signal = this.signals[eventName];
-          if (signal && wrapperCallback) {
-            signal.unsubscribe(wrapperCallback);
-          }
-          this.subscriptions.delete(eventName);
-        }
-        return;
+    const list = this.events.get(eventName);
+    if (!list) return;
+
+    const index = list.findIndex((h) => h.id === handlerId);
+    if (index === -1) return;
+
+    list.splice(index, 1);
+
+    // ★ 登録数が0になったら、本物のAPIもunsubscribeして負荷をゼロに戻す
+    if (list.length === 0) {
+      this.events.delete(eventName);
+      const wrapperCallback = this.subscriptions.get(eventName);
+      const signal = this.signals[eventName];
+      if (signal && wrapperCallback) {
+        signal.unsubscribe(wrapperCallback);
       }
+      this.subscriptions.delete(eventName);
     }
   }
 }

@@ -16,8 +16,8 @@ export interface CustomCommandConfigData {
 
 export const CustomCommandConfig: CustomCommandConfigData = {
   // pack 側が setCustomCommandNameSpace() で設定するまで空。
-  // 未設定のままコマンドを組み立てると名前が ":コマンド名" になってしまうので、
-  // パックのエントリ冒頭で必ず設定すること。
+  // CustomCommandManager が startup 登録時に NAME_SPACE を解決し、
+  // 未設定（空文字）のままなら例外を投げて起動時に検知する。
   NAME_SPACE: "",
   defaultSettings: {
     cheatsRequired: true,
@@ -26,7 +26,7 @@ export const CustomCommandConfig: CustomCommandConfigData = {
 
 /**
  * コマンドの名前空間を設定する。
- * パックのエントリ冒頭、コマンドを組み立てる前に1回呼ぶ。
+ * パックのエントリ冒頭、startup 発火前に1回呼ぶ（未設定時は startup で例外）。
  * @param nameSpace 例: "hkutilv2"
  */
 export function setCustomCommandNameSpace(nameSpace: string): void {
